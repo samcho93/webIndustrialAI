@@ -36,8 +36,8 @@ export function MrpTool() {
     { key: 'gross', label: '총 소요량', num: true, help: '미출하 수주와 진행 중 작업지시에 필요한 수량' },
     { key: 'on_hand', label: '현재고', num: true }, { key: 'on_order', label: '입고 예정', num: true, help: '발주했지만 아직 입고되지 않은 수량' },
     { key: 'safety', label: '안전재고', num: true }, { key: 'net', label: '순소요량', num: true, help: '총 소요량 + 안전재고 - 현재고 - 입고 예정' },
-    { key: 'plan_qty', label: '발주 제안', num: true, help: '순소요량을 최소 발주 단위(MOQ)로 올림한 수량', render: (r) => <b>{num(r.plan_qty, 2)} {r.unit}</b> },
-    { key: 'order_by', label: '발주 기한', help: '필요일에서 리드타임을 뺀 날짜. 지났다면 일반 납기로는 늦습니다', render: (r) => r.plan_qty > 0 ? (r.urgent ? <Badge tone="bad">{r.order_by} 오늘까지</Badge> : r.order_by) : '-' },
+    { key: 'plan_qty', label: '발주 제안', num: true, help: '순소요량을 최소 발주 단위(MOQ)로 올림한 수량', render: (r) => (r.plan_qty > 0 ? <b>{num(r.plan_qty, 2)} {r.unit}</b> : '-') },
+    { key: 'order_by', label: '발주 기한', help: '필요일에서 리드타임을 뺀 날짜. 지났다면 일반 납기로는 늦습니다', render: (r) => r.plan_qty > 0 ? (r.order_by < today() ? <Badge tone="bad">즉시 ({r.order_by} 지남)</Badge> : r.urgent ? <Badge tone="bad">오늘까지</Badge> : r.order_by) : '-' },
     { key: 'supplier', label: '공급처', render: (r) => r.supplier ?? <Badge tone="warn">미지정</Badge> },
   ];
   return (
