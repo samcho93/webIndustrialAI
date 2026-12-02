@@ -2,7 +2,7 @@
 // FactoryMind team server: serves the built app, shares company DBs between PCs, and bridges the Claude CLI.
 // No dependencies beyond Node 20+.  Usage: node server/server.mjs [--lan] [--port 8787]
 import { createServer } from 'node:http';
-import { spawn } from 'node:child_process';
+import { spawnClaude } from './samstudy-claude.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -71,10 +71,11 @@ async function runClaude({ system, prompt, model }) {
   cliRunning++;
   const cwd = await mkdtemp(join(tmpdir(), 'fm-claude-'));
   const fullPrompt = system ? `<instructions>\n${system}\n</instructions>\n\n${prompt}` : prompt;
-  const cliArgs = ['-p', '--output-format', 'json', '--tools', '""', '--no-session-persistence', '--strict-mcp-config', '--setting-sources', 'user', '--disable-slash-commands', ...(model ? ['--model', model] : [])];
+  const cliArgs = ['-p', '--output-format', 'json', '--tools', '', '--no-session-persistence', '--strict-mcp-config', '--setting-sources', 'user', '--disable-slash-commands', ...(model ? ['--model', model] : [])];
   try {
     return await new Promise((ok, fail) => {
-      const proc = spawn('claude', cliArgs, { cwd, shell: true, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+      // Claude CLI 연결: SamStudy 공통 모듈 samstudy-claude (SamStudy 앱에서 켜면 앱의 Claude 게이트웨이, 혼자 켜면 이 PC 의 claude 를 직접 — 셸 없이)
+      const proc = spawnClaude(cliArgs, { cwd });
       let out = '', err = '';
       const timer = setTimeout(() => { proc.kill(); fail(Object.assign(new Error('Claude CLI 응답 시간이 초과되었습니다'), { status: 504 })); }, CLI_TIMEOUT);
       proc.stdout.on('data', (d) => { out += d; });
